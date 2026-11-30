@@ -39,8 +39,13 @@ const server = http.createServer((req, res) => {
         path: req.url,
         headers: { ...req.headers, host: TARGET_HOST + ':' + TARGET_PORT }
     }, (proxyRes) => {
-        const headers = { ...proxyRes.headers, ...cors };
-        delete headers['content-length'];
+        const headers = {};
+        for (const [k, v] of Object.entries(proxyRes.headers)) {
+            // 上游可能已经带了 * 形式的 ACAO，必须去掉，否则浏览器会因为「多个 ACAO」整条失败
+            if (/^access-control-/i.test(k) || k === 'content-length' || k === 'transfer-encoding' || k === 'connection') continue;
+            headers[k] = v;
+        }
+        Object.assign(headers, cors);
         res.writeHead(proxyRes.statusCode || 502, headers);
         proxyRes.pipe(res);
     });
