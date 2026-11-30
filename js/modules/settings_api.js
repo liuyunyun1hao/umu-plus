@@ -242,7 +242,19 @@ function setupApiSettingsApp() {
     }
 
     // 提取为全局函数以便复用
-    window.fetchAndPopulateModels = async (showToastFlag = true) => {
+    // 把用户填的地址归一化成「不含 /v1、/v1beta、/chat/completions」的基址，
+// 这样粘贴完整接口地址也能拉到模型（例如 http://127.0.0.1:9355/zen/go/v1/chat/completions）。
+function apiBaseOf(rawUrl) {
+    let u = String(rawUrl || '').trim().replace(/\/+$/, '');
+    for (let i = 0; i < 3; i++) {
+        const before = u;
+        u = u.replace(/\/chat\/completions$/i, '').replace(/\/v1beta$/i, '').replace(/\/v1$/i, '').replace(/\/+$/, '');
+        if (u === before) break;
+    }
+    return u;
+}
+
+window.fetchAndPopulateModels = async (showToastFlag = true) => {
         const provider = n.value;
         let apiUrl = r.value.trim();
         const apiKey = s.value.trim();
@@ -261,9 +273,10 @@ function setupApiSettingsApp() {
 
         if (apiUrl.endsWith('/')) apiUrl = apiUrl.slice(0, -1);
         
-        const endpoint = provider === 'gemini' 
-            ? `${apiUrl}/v1beta/models?key=${getRandomValue(apiKey)}` 
-            : `${apiUrl}/v1/models`;
+        const baseUrl = apiBaseOf(apiUrl);
+        const endpoint = provider === 'gemini'
+            ? `${baseUrl}/v1beta/models?key=${getRandomValue(apiKey)}`
+            : `${baseUrl}/v1/models`;
 
         if (fetchBtn) {
             fetchBtn.classList.add('loading');
@@ -315,6 +328,10 @@ function setupApiSettingsApp() {
             }
         } catch (err) {
             console.error(err);
+            if (err instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(err.message || '')) {
+                const hint = new Error(`无法连接 ${endpoint}。请确认：①服务运行在同一台设备（127.0.0.1 只对本机有效）②服务允许跨域，否则请在本机运行 tools/zen-cors-proxy.js 后改用 9357 端口。`);
+                err = hint;
+            }
             if (showToastFlag) {
                 showApiError(err);
                 modelSelect.innerHTML = '<option value="">拉取失败</option>';
@@ -498,9 +515,10 @@ function setupSecondaryApiSettings() {
             return showToast('副 API 站点已被屏蔽，无法使用！');
         }
 
+        const baseUrl = apiBaseOf(apiUrl);
         const endpoint = provider === 'gemini'
-            ? `${apiUrl}/v1beta/models?key=${getRandomValue(apiKey)}`
-            : `${apiUrl}/v1/models`;
+            ? `${baseUrl}/v1beta/models?key=${getRandomValue(apiKey)}`
+            : `${baseUrl}/v1/models`;
         fetchBtn.disabled = true;
         fetchBtn.classList.add('loading');
         try {
@@ -842,7 +860,7 @@ async function quickApiFetchModels() {
     const btn = document.getElementById('quick-api-fetch-models');
     if (btn) { btn.disabled = true; btn.textContent = '拉取中…'; }
     try {
-        const cleanUrl = url.replace(/\/$/, '');
+        const cleanUrl = apiBaseOf(url);
         const endpoint = provider === 'gemini' ? `${cleanUrl}/v1beta/models?key=${getRandomValue(key)}` : `${cleanUrl}/v1/models`;
         const headers = provider === 'gemini' ? {} : { Authorization: `Bearer ${key}` };
         const response = await fetch(endpoint, { method: 'GET', headers });
@@ -855,6 +873,10 @@ async function quickApiFetchModels() {
         showToast(models.length ? `已拉取 ${models.length} 个模型` : '未找到任何模型');
     } catch (err) {
         console.error('quickApiFetchModels error', err);
+        if (err instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(err.message || '')) {
+            const hint = new Error(`无法连接 ${endpoint}。请确认：①服务运行在同一台设备 ②服务允许跨域（否则用 tools/zen-cors-proxy.js 并改 9357 端口）。`);
+            err = hint;
+        }
         if (typeof showApiError === 'function') showApiError(err); else showToast('模型拉取失败');
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = '拉取'; }
