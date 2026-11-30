@@ -593,7 +593,7 @@ async function getAiReply(chatId, chatType, isBackground = false) {
         }
 
         if (!response) {
-            const endpoint = (provider === 'gemini') ? `${url}/v1beta/models/${model}:streamGenerateContent?key=${getRandomValue(key)}` : `${url}/v1/chat/completions`;
+            const endpoint = (provider === 'gemini') ? `${url}/v1beta/models/${model}:streamGenerateContent?key=${getRandomValue(key)}` : resolveChatCompletionsUrl(url);
             const headers = (provider === 'gemini') ? {'Content-Type': 'application/json'} : {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${key}`
