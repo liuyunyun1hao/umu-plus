@@ -1,0 +1,118 @@
+/* 交换日记（轻量版） */
+
+.xd-screen { background: var(--bg-primary, #f5f5f5); }
+
+.xd-body {
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 56px);
+    min-height: 0;
+}
+
+.xd-letters {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 18px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.xd-empty {
+    margin: auto;
+    text-align: center;
+    color: var(--text-muted, #8a8a90);
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 14px;
+    line-height: 2;
+}
+
+.xd-letter {
+    background: var(--card-bg, #fff);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    max-width: 92%;
+}
+.xd-letter.user { align-self: flex-end; background: var(--bubble-user-bg, #eef4ff); }
+.xd-letter.char { align-self: flex-start; }
+
+.xd-letter header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.xd-letter header strong { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.xd-letter header time { font-size: 10.5px; color: var(--text-muted, #9a9aa2); }
+
+.xd-text {
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 15px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-primary, #222);
+}
+
+.xd-compose-bar {
+    flex: 0 0 auto;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--card-bg, #fff);
+    border-top: 1px solid var(--border-color, #eee);
+}
+.xd-compose-bar textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    color: var(--text-primary, #222);
+    background: var(--bg-primary, #fafafa);
+    resize: none;
+    outline: none;
+}
+.xd-compose-bar textarea:focus { border-color: var(--accent-color, #4a9eff); }
+.xd-actions { display: flex; align-items: center; margin-top: 8px; gap: 10px; }
+.xd-status { font-size: 12px; color: var(--text-muted, #8a8a90); }
+.xd-status.busy { color: var(--accent-color, #4a9eff); }
+.xd-send {
+    margin-left: auto;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 22px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: var(--text-primary, #222);
+    color: var(--bg-primary, #fff);
+    cursor: pointer;
+}
+.xd-send:disabled { opacity: .5; }
+
+html[data-ui="dark"] .xd-screen { background: #1b1c20; }
+html[data-ui="dark"] .xd-letter { background: #24252a; }
+html[data-ui="dark"] .xd-letter.user { background: #26303f; }
+html[data-ui="dark"] .xd-compose-bar { background: #24252a; border-color: #34353c; }
+html[data-ui="dark"] .xd-compose-bar textarea { background: #1b1c20; border-color: #3a3b42; color: #e8e8ea; }
+html[data-ui="dark"] .xd-send { background: #e8e8ea; color: #1b1c20; }
+html[data-ui="dark"] .xd-text { color: #e8e8ea; }
+
+.xd-screen .action-btn-group #xd-reply {
+    width: auto !important;
+    min-width: 44px;
+    padding: 0 12px;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--text-primary, #222);
+    background: none;
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+.xd-screen .action-btn-group #xd-reply:disabled { opacity: .35; }
+html[data-ui="dark"] .xd-screen .action-btn-group #xd-reply { color: #e8e8ea; }

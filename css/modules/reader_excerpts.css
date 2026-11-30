@@ -1,0 +1,43 @@
+/* 阅读摘录：划线/摘录集/转发 */
+#reader-text-content p.rx-marked{position:relative;background:linear-gradient(180deg,transparent 62%,rgba(214,236,245,.75) 62%)}
+html[data-ui="dark"] #reader-text-content p.rx-marked{background:linear-gradient(180deg,transparent 62%,rgba(86,120,140,.55) 62%)}
+#reader-text-content p.rx-marked::after{content:"❏";position:absolute;right:-2px;top:-6px;font-size:10px;color:#8aa3b2;opacity:.7}
+#reader-text-content p.rx-jump{animation:rx-jump 2.4s ease}
+@keyframes rx-jump{0%,60%{background:rgba(214,236,245,.55)}100%{background:transparent}}
+
+.rx-screen{display:none;flex-direction:column}
+.rx-screen.active{display:flex}
+.rx-content{padding:12px 16px 28px;overflow:auto;flex:1;min-height:0}
+.rx-toolbar{padding:4px 0 10px}
+.rx-toolbar input{width:100%;padding:10px 13px;border-radius:13px;border:1px solid var(--secondary-color,#d6dde2);background:var(--chat-bottom-bar-bg,#fff);color:var(--text-color,#2a3032);font:inherit;font-size:13px}
+.rx-count{font-size:11px;color:var(--secondary-color,#8a959c);padding:2px 2px 12px}
+.rx-list{display:flex;flex-direction:column;gap:14px}
+.rx-item{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:14px 14px 10px;background:var(--chat-bottom-bar-bg,#fff)}
+.rx-item .rx-open{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+.rx-meta{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.rx-meta strong{font-size:14px}
+.rx-meta small{font-size:11px;color:var(--secondary-color,#8a959c)}
+.rx-item blockquote{margin:0;padding:9px 0 4px;border-left:2px solid rgba(140,163,178,.5);padding-left:11px;font-size:13.5px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.rx-note{margin:10px 0 2px;padding:9px 11px;border-radius:11px;background:rgba(140,163,178,.12)}
+.rx-note small{font-size:10px;color:var(--secondary-color,#8a959c)}
+.rx-note p{margin:3px 0 0;font-size:12.5px;line-height:1.8;white-space:pre-wrap}
+.rx-foot{display:flex;align-items:center;gap:8px;margin-top:10px;border-top:1px dashed rgba(0,0,0,.07);padding-top:8px}
+.rx-foot small{flex:1;font-size:10.5px;color:var(--secondary-color,#8a959c)}
+.rx-btn{border:1px solid rgba(0,0,0,.12);background:transparent;color:inherit;border-radius:10px;padding:5px 11px;font-size:12px;cursor:pointer}
+.rx-btn.primary{background:#8fb4c8;border-color:#8fb4c8;color:#fff}
+.rx-btn.danger{color:#c0564a;border-color:rgba(192,86,74,.35)}
+.rx-empty{padding:56px 18px;text-align:center;font-size:13px;line-height:2.1;color:var(--secondary-color,#8a959c);white-space:pre-line}
+
+.rx-overlay{position:fixed;inset:0;z-index:6000;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,30,36,.42);padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.rx-panel{position:relative;width:min(100%,480px);max-height:84dvh;overflow:auto;background:var(--bg-color,#f2f6f8);color:var(--text-color,#2a3032);border-radius:20px;padding:18px 18px 20px;box-shadow:0 20px 60px rgba(20,40,55,.28)}
+.rx-panel h3{margin:0 0 4px;font-size:15px}
+.rx-sub{margin:0 0 10px;font-size:11px;color:var(--secondary-color,#8a959c)}
+.rx-full{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(140,163,178,.13);font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.rx-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:12px;color:var(--secondary-color,#8a959c)}
+.rx-field textarea,.rx-field select{width:100%;border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:10px 12px;background:var(--chat-bottom-bar-bg,#fff);color:var(--text-color,#2a3032);font:inherit;font-size:13px;resize:vertical}
+.rx-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.rx-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--secondary-color,#8a959c);flex:1 1 100%}
+.rx-close{position:absolute;right:12px;top:10px;border:0;background:rgba(0,0,0,.06);border-radius:50%;width:30px;height:30px;font-size:15px;color:inherit;cursor:pointer}
+html[data-ui="dark"] .rx-item,html[data-ui="dark"] .rx-toolbar input,html[data-ui="dark"] .rx-field textarea,html[data-ui="dark"] .rx-field select{background:#2a2f36;border-color:rgba(255,255,255,.14);color:#e6eaee}
+html[data-ui="dark"] .rx-panel{background:#22262c;color:#e6eaee}
+html[data-ui="dark"] .rx-full{background:rgba(120,150,168,.18)}

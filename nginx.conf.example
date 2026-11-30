@@ -1,0 +1,50 @@
+# Nginx 站点配置示例（章鱼喷墨机 UmU 静态站）
+# 用法：复制到 /etc/nginx/conf.d/umu.conf，按需修改 server_name 与 root，然后
+#   nginx -t && systemctl reload nginx
+#
+# 若要用 HTTPS，可用 certbot：certbot --nginx -d your-domain.com
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name your-domain.com;
+
+    root /var/www/umu-site;
+    index index.html;
+
+    charset utf-8;
+    client_max_body_size 50m;
+
+    # 第三方库与静态资源：长缓存
+    location ~* \.(?:js|css|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|otf|mp3|wav|json)$ {
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    # 入口与 Service Worker 不缓存，保证更新后立即生效
+    location = /index.html {
+        add_header Cache-Control "no-cache, must-revalidate";
+    }
+    location = /sw.js {
+        add_header Cache-Control "no-cache, must-revalidate";
+    }
+
+    # SPA 回退：未命中的路径交给 index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # 如不需要目录列表，确保 autoindex 关闭（默认即关闭）
+    autoindex off;
+}
+
+# 可选：若放在子路径（如 https://example.com/umu/），
+# 把 root 换成上级目录、并改用 alias：
+#
+# location /umu/ {
+#     alias /var/www/umu-site/;
+#     try_files $uri $uri/ /umu/index.html;
+# }
+# 注意：应用内部使用相对路径，子路径部署通常可直接工作；
+# 若出现 404，优先改为独立域名/根路径部署。

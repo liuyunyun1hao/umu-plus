@@ -1,0 +1,395 @@
+/* ============================================================
+   桌宠：UmU 猫猫
+   跟着键盘打字、鼠标移动做出反应（只在页面内生效）
+   大小由 JS 通过 width / height 设置
+   ============================================================ */
+
+#umu-desk-pet {
+    /* 白猫（默认） */
+    --dp-ink: #111;
+    --dp-fill: #fff;
+    --dp-cheek: #bdbdbd;
+    --dp-shadow: rgba(0, 0, 0, .12);
+
+    position: fixed;
+    z-index: 90;            /* 在页面内容之上，但在弹窗（z-index:100）之下，不挡按钮 */
+    width: 112px;
+    height: 87px;
+    left: 0;
+    top: 0;
+    color: var(--dp-ink);
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .14));
+    animation: dp-appear .35s ease-out both;
+}
+/* 黑猫：黑身体、白线条、白脸 */
+#umu-desk-pet.black {
+    --dp-ink: #fff;
+    --dp-fill: #141414;
+    --dp-cheek: #5a5a5a;
+    --dp-shadow: rgba(0, 0, 0, .3);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .3));
+}
+#umu-desk-pet.dragging { cursor: grabbing; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .22)); }
+#umu-desk-pet svg { width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none; }
+
+.dp-fill   { fill: var(--dp-fill); }
+.dp-cheek  { fill: var(--dp-cheek); stroke: none; }
+.dp-shadow { fill: var(--dp-shadow); }
+
+@keyframes dp-appear {
+    from { opacity: 0; transform: translateY(8px) scale(.9); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---- 呼吸（常驻）---- */
+.dp-breathe {
+    width: 100%; height: 100%;
+    transform-origin: 50% 85%;
+    animation: dp-breathe 3.6s ease-in-out infinite;
+}
+@keyframes dp-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50%      { transform: scale(1.012, 1.035); }
+}
+/* 打字时身体保持稳定，不起伏 */
+#umu-desk-pet.typing .dp-breathe { animation: none; }
+
+/* ---- 小跳（只用在点击 / 被叫醒，打字不跳）---- */
+.dp-hop { width: 100%; height: 100%; transform-origin: 50% 100%; opacity: var(--dp-op, 1); }
+#umu-desk-pet.hop .dp-hop { animation: dp-hop .28s ease-out; }
+@keyframes dp-hop {
+    0%   { transform: translateY(0) scale(1, 1); }
+    35%  { transform: translateY(-6px) scale(.97, 1.06); }
+    70%  { transform: translateY(0) scale(1.05, .94); }
+    100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* ---- 脸（会看向鼠标；打字时低头看键盘）---- */
+.dp-face {
+    transform: translate(var(--dp-fx, 0px), var(--dp-fy, 0px));
+    transition: transform .14s ease-out;
+}
+#umu-desk-pet.typing .dp-face { transform: translate(0, 3.5px); }
+
+/* ---- 表情：默认 UmU，开心 ^m^，睡觉 -m- ---- */
+.dp-eyes-sleep, .dp-eyes-happy, .dp-zzz { display: none; }
+#umu-desk-pet.sleep .dp-eyes-u,
+#umu-desk-pet.happy .dp-eyes-u { display: none; }
+#umu-desk-pet.sleep .dp-eyes-sleep { display: inline; }
+#umu-desk-pet.happy .dp-eyes-happy { display: inline; }
+#umu-desk-pet.sleep .dp-zzz { display: inline; }
+#umu-desk-pet.sleep .dp-face { transform: translate(0, 2px); }
+#umu-desk-pet.sleep .dp-breathe { animation-duration: 5.5s; }
+
+/* ---- 被拎起来：像被提着后颈的小猫（拖动时）----
+   身体从「抓住的地方」垂下来、微微拉长，跟着手的方向晃荡（--dp-swing 由 JS 弹簧算出来），
+   表情变成 > m <；放手时靠 .dp-hop 的回弹 transition 「啪」地落回去 */
+.dp-hop { transition: transform .38s cubic-bezier(.3, 1.7, .5, 1); }
+#umu-desk-pet.dragging .dp-hop {
+    transform-origin: 50% 16%;
+    transform: translateY(-5px) rotate(var(--dp-swing, 0deg)) scale(.93, 1.1);
+    transition: transform .09s linear;
+}
+#umu-desk-pet.dragging .dp-breathe { animation: none; }
+#umu-desk-pet.dragging .dp-shadow { opacity: 0; }
+#umu-desk-pet.dragging .dp-kb,
+#umu-desk-pet.dragging .dp-paws,
+#umu-desk-pet.dragging .dp-zzz { display: none; }
+#umu-desk-pet.dragging .dp-face { transform: translate(0, -1px); }
+.dp-eyes-grab { display: none; }
+#umu-desk-pet.dragging .dp-eyes-u,
+#umu-desk-pet.dragging .dp-eyes-sleep,
+#umu-desk-pet.dragging .dp-eyes-happy { display: none; }
+#umu-desk-pet.dragging .dp-eyes-grab { display: inline; }
+
+/* ---- 键盘 + 小爪子：打字时才出现 ---- */
+.dp-kb, .dp-paws {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .18s ease, transform .22s ease;
+}
+#umu-desk-pet.typing .dp-kb,
+#umu-desk-pet.typing .dp-paws { opacity: 1; transform: translateY(0); }
+
+.dp-paw { transform-box: fill-box; transform: translateY(-3px); }
+.dp-paw.tap { animation: dp-tap .17s ease-out; }
+@keyframes dp-tap {
+    0%   { transform: translateY(-6px); }
+    45%  { transform: translateY(4px); }
+    100% { transform: translateY(-3px); }
+}
+
+.dp-key.on { fill: currentColor; }
+
+/* ---- 头顶爱心 ---- */
+.dp-heart {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: dp-heart 2.4s ease-in-out infinite;
+}
+@keyframes dp-heart {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.12); }
+}
+#umu-desk-pet.love .dp-heart { animation: dp-heart-pop .6s ease-out; }
+@keyframes dp-heart-pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.7); }
+    100% { transform: scale(1); }
+}
+#umu-desk-pet.sleep .dp-heart { opacity: .25; animation: none; }
+
+/* ---- 睡觉的 zZ ---- */
+.dp-zzz text { animation: dp-z 2.4s ease-in-out infinite; transform-box: fill-box; }
+.dp-zzz text:nth-child(2) { animation-delay: 1.2s; }
+@keyframes dp-z {
+    0%   { opacity: 0; transform: translate(0, 6px); }
+    40%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(6px, -8px); }
+}
+
+/* ---- 点击飘出来的小爱心 ---- */
+.dp-fly {
+    position: fixed;
+    z-index: 92;
+    pointer-events: none;
+    font-size: 16px;
+    line-height: 1;
+    animation: dp-fly 1s ease-out forwards;
+}
+@keyframes dp-fly {
+    0%   { opacity: 0; transform: translate(0, 0) scale(.6); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dp-dx, 0px), -46px) scale(1.1); }
+}
+
+/* ---- 长按猫猫：身边展开的快捷小圆钮（样式跟新版主题走）---- */
+.dp-radial {
+    position: fixed;
+    left: 0; top: 0;
+    width: 0; height: 0;
+    z-index: 93;
+    pointer-events: none;
+    overflow: visible;
+}
+.dp-radial-btn {
+    position: absolute;
+    width: 48px; height: 48px;
+    margin: -24px 0 0 -24px;       /* 让 left/top 指的是圆钮的中心 */
+    padding: 0;
+    border: 1px solid var(--sh-line, rgba(80, 78, 70, .09));
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: var(--sh-pop, rgba(255, 255, 255, .9));
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(18px) saturate(1.1);
+    color: var(--sh-text, #4b4a47);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .14);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    /* 从猫猫身上「弹」出来 */
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.35);
+    transition: transform .28s cubic-bezier(.3, 1.5, .5, 1) var(--dl, 0ms), opacity .18s ease var(--dl, 0ms);
+}
+.dp-radial.open .dp-radial-btn { opacity: 1; transform: none; }
+.dp-radial.open .dp-radial-btn:active { transform: scale(.92); transition-delay: 0ms; transition-duration: .1s; }
+.dp-radial-ico { display: grid; place-items: center; line-height: 0; color: var(--sh-ink, #8a8985); }
+.dp-radial-ico svg { width: 17px; height: 17px; }
+.dp-radial-lab { font-size: 9.5px; line-height: 1.1; letter-spacing: -.01em; color: var(--sh-sub, #8f8e89); white-space: nowrap; }
+.dp-radial.open .dp-radial-btn.off { opacity: .45; cursor: default; }
+.dp-radial-btn.off { cursor: default; }
+
+/* 按住猫猫的时候，轻轻缩一下，让人知道「再按一会儿就有东西」 */
+#umu-desk-pet.pressing .dp-hop { transform: scale(.95, .93); transition: transform .32s ease; }
+
+/* ---- 离开动画（点「去休息」之后）---- */
+#umu-desk-pet.leaving { animation: dp-leave .7s ease-in forwards; }
+@keyframes dp-leave {
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: translateY(8px) scale(.92); }
+}
+
+/* ---- 小气泡（双击休息 / 贴心提醒）：跟随新版主题（--sh-* 变量，夜间模式会自动换）---- */
+.dp-bubble {
+    position: fixed;
+    z-index: 91;
+    width: 214px;
+    box-sizing: border-box;
+    padding: 13px 13px 12px;
+    border-radius: 20px;
+    background: var(--sh-pop, rgba(255, 255, 255, .9));
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    backdrop-filter: blur(22px) saturate(1.1);
+    color: var(--sh-text, #4b4a47);
+    border: 1px solid var(--sh-line, rgba(80, 78, 70, .09));
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .16);
+    font-size: 13px;
+    line-height: 1.5;
+    animation: dp-bubble-in .18s ease-out;
+}
+.dp-bubble.wide { width: 244px; }
+/* 小尾巴：只画露在外面的小三角，跟气泡同色 */
+.dp-bubble::after {
+    content: "";
+    position: absolute;
+    left: var(--dp-tail, 50%);
+    bottom: -7px;
+    width: 16px; height: 8px;
+    background: var(--sh-pop, rgba(255, 255, 255, .9));
+    transform: translateX(-50%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.dp-bubble.below::after {
+    bottom: auto; top: -7px;
+    clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+@keyframes dp-bubble-in {
+    from { opacity: 0; transform: translateY(4px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+}
+.dp-bubble-head { display: flex; align-items: flex-start; gap: 10px; }
+.dp-bubble-ico {
+    flex: 0 0 auto;
+    width: 30px; height: 30px;
+    border-radius: 11px;
+    display: grid; place-items: center;
+    background: var(--sh-chip, rgba(110, 108, 98, .08));
+    color: var(--sh-ink, #8a8985);
+}
+.dp-bubble-text { min-width: 0; }
+.dp-bubble-title { font-weight: 600; font-size: 13.5px; color: var(--sh-text, #4b4a47); }
+.dp-bubble-sub { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--sh-sub, #8f8e89); }
+.dp-bubble-btns { display: flex; gap: 8px; margin-top: 11px; }
+.dp-bubble-btn {
+    flex: 1;
+    border: 0;
+    border-radius: var(--sh-radius-sm, 14px);
+    padding: 8px 6px;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.2;
+    color: var(--sh-text, #4b4a47);
+    background: var(--sh-btn-2, rgba(110, 108, 98, .09));
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease;
+}
+.dp-bubble-btn.primary { background: var(--sh-btn, rgba(100, 98, 90, .17)); font-weight: 500; }
+.dp-bubble-btn:active { transform: scale(.96); }
+
+/* ---- 设置弹窗外壳：跟「字体 / 提示音 / 图标」等个性化弹窗同一套灰色主题 ----
+   （App 的主题规则是按弹窗 id 白名单套用的，桌宠弹窗不在名单里，所以在这里补上）*/
+#desk-pet-modal { --primary-color: var(--sh-text, #4b4a47); }
+#desk-pet-modal:where(:not([data-gc], [data-gc] *)) { background: var(--sh-overlay, rgba(0, 0, 0, .4)); }
+#desk-pet-modal .modal-window:where(:not([data-gc], [data-gc] *)) {
+    background: var(--sh-pop, #fff) !important;
+    color: var(--sh-text, #4b4a47);
+    border: 1px solid var(--sh-line, rgba(80, 78, 70, .09));
+    border-radius: 22px;
+}
+#desk-pet-modal .modal-window h3:where(:not([data-gc], [data-gc] *)) {
+    color: var(--sh-text, #4b4a47);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: .06em;
+}
+/* 关闭的 ✕：原来是主题蓝，改成灰 */
+#desk-pet-modal .icon-btn-simple:where(:not([data-gc], [data-gc] *)) { color: var(--sh-sub, #8f8e89); }
+
+/* ---- 设置弹窗里的内容 ---- */
+.dp-m-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--sh-line, rgba(120, 128, 138, .18));
+}
+.dp-m-row.dp-m-col { flex-direction: column; align-items: stretch; gap: 10px; }
+.dp-m-row:last-child { border-bottom: 0; }
+.dp-m-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dp-m-title { font-size: 15px; font-weight: 500; }
+.dp-m-sub { margin-top: 2px; font-size: 12px; color: var(--sh-sub, #8a9099); }
+.dp-m-val { font-weight: 500; font-size: 14px; color: var(--sh-text, #4b4a47); font-variant-numeric: tabular-nums; }
+.dp-m-off { opacity: .45; pointer-events: none; }
+.dp-m-tip { margin-top: 12px; font-size: 12px; color: var(--sh-sub, #8a9099); text-align: center; }
+/* 猫猫大小 / 透明度拉条：跟新版主题一样，灰色细轨道 + 圆形把手（夜间模式自动换色）*/
+#desk-pet-size,
+#desk-pet-opacity {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sh-chip, rgba(110, 108, 98, .08));
+    accent-color: var(--sh-ink, #8a8985);
+    outline: none;
+}
+#desk-pet-size::-webkit-slider-thumb,
+#desk-pet-opacity::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--sh-ink, #8a8985);
+    border: 2px solid var(--sh-pop, #fff);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+#desk-pet-size::-moz-range-thumb,
+#desk-pet-opacity::-moz-range-thumb {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--sh-ink, #8a8985);
+    border: 2px solid var(--sh-pop, #fff);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+#desk-pet-size::-moz-range-track,
+#desk-pet-opacity::-moz-range-track { height: 4px; border-radius: 2px; background: var(--sh-chip, rgba(110, 108, 98, .08)); }
+
+/* 白猫 / 黑猫：跟「夜间模式」三段按钮同一个风格（用主题的中性色，不用黄色）*/
+.dp-seg {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--sh-chip, rgba(120, 128, 138, .16));
+    box-shadow: inset 0 0 0 1px var(--sh-line, rgba(120, 128, 138, .12));
+}
+.dp-seg-btn {
+    border: 0;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 12.5px;
+    letter-spacing: .06em;
+    color: var(--sh-sub, #8a9099);
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.dp-seg-btn:active { transform: scale(.95); }
+.dp-seg-btn.active {
+    background: var(--tile-bg, #fff);
+    color: var(--sh-text, #2a3032);
+    font-weight: 500;
+    box-shadow: var(--tile-shadow, 0 1px 2px rgba(0, 0, 0, .12));
+}
+html[data-ui="dark"] .dp-seg-btn.active { background: #3a3e45; color: #eef1f4; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dp-breathe, .dp-heart, .dp-zzz text, .dp-paw.tap, .dp-bubble { animation: none; }
+    .dp-radial-btn { transition: opacity .1s linear; transform: none; }
+    #umu-desk-pet.pressing .dp-hop { transition: none; }
+    #umu-desk-pet.hop .dp-hop { animation: none; }
+    #umu-desk-pet.dragging .dp-hop { transform: translateY(-4px) scale(.95, 1.06); }
+}

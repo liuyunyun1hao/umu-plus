@@ -1,0 +1,1139 @@
+// --- 数据库与全局状态 (js/db.js) ---
+
+// 常量定义
+const BLOCKED_API_DOMAINS = [
+    'api522.pro',
+    'api521.pro',
+    'api520.pro'
+];
+
+const colorThemes = {
+    'white_pink': {
+        name: '白/粉',
+        received: {bg: 'rgba(255,255,255,0.9)', text: '#6D6D6D'},
+        sent: {bg: 'rgba(255,204,204,0.9)', text: '#A56767'}
+    },
+    'white_blue': {
+        name: '白/蓝',
+        received: {bg: 'rgba(255,255,255,0.9)', text: '#6D6D6D'},
+        sent: {bg: 'rgba(173,216,230,0.9)', text: '#4A6F8A'}
+    },
+    'white_yellow': {
+        name: '白/黄',
+        received: {bg: 'rgba(255,255,255,0.9)', text: '#6D6D6D'},
+        sent: {bg: 'rgba(249,237,105,0.9)', text: '#8B7E4B'}
+    },
+    'white_green': {
+        name: '白/绿',
+        received: {bg: 'rgba(255,255,255,0.9)', text: '#6D6D6D'},
+        sent: {bg: 'rgba(188,238,188,0.9)', text: '#4F784F'}
+    },
+    'white_purple': {
+        name: '白/紫',
+        received: {bg: 'rgba(255,255,255,0.9)', text: '#6D6D6D'},
+        sent: {bg: 'rgba(185,190,240,0.9)', text: '#6C5B7B'}
+    },
+    'black_red': {
+        name: '黑/红',
+        received: {bg: 'rgba(30,30,30,0.85)', text: '#E0E0E0'},
+        sent: {bg: 'rgb(226,62,87,0.9)', text: '#fff'}
+    },
+    'black_green': {
+        name: '黑/绿',
+        received: {bg: 'rgba(30,30,30,0.85)', text: '#E0E0E0'},
+        sent: {bg: 'rgba(119,221,119,0.9)', text: '#2E5C2E'}
+    },
+    'black_white': {
+        name: '黑/白',
+        received: {bg: 'rgba(30,30,30,0.85)', text: '#E0E0E0'},
+        sent: {bg: 'rgba(245,245,245,0.9)', text: '#333'}
+    },
+    'white_black': {
+        name: '白/黑',
+        received: {bg: 'rgba(255,255,255,0.9)', text: '#6D6D6D'},
+        sent: {bg: 'rgba(50,50,50,0.85)', text: '#F5F5F5'}
+    },
+    'yellow_purple': {
+        name: '黄/紫',
+        received: {bg: 'rgba(255,250,205,0.9)', text: '#8B7E4B'},
+        sent: {bg: 'rgba(185,190,240,0.9)', text: '#6C5B7B'}
+    },
+    'pink_blue': {
+        name: '粉/蓝',
+        received: {bg: 'rgba(255,231,240,0.9)', text: '#7C6770'},
+        sent: {bg: 'rgba(173,216,230,0.9)', text: '#4A6F8A'}
+    },
+};
+
+const defaultWidgetSettings = {
+    centralCircleImage: 'https://i.postimg.cc/mD83gR29/avatar-1.jpg',
+    topLeft: { emoji: '🎧', text: '𝑀𝑒𝑚𝑜𝑟𝑖𝑒𝑠✞' },
+    topRight: { emoji: '🐈‍⬛', text: '𐙚 ♰.𝐾𝑖𝑡𝑡𝑒𝑛.♰' },
+    bottomLeft: { emoji: '💿', text: '᪗₊𝔹𝕒𝕓𝕖𝕚𝕤₊' },
+    bottomRight: { emoji: '🥛', text: '.☘︎ ˖+×+.' }
+};
+
+const defaultIcons = {
+    'chat-list-screen': {name: '404', url: 'https://i.postimg.cc/VvQB8dQT/chan-143.png'},
+    'api-settings-screen': {name: 'api', url: 'https://i.postimg.cc/50FqT8GL/chan-125.png'},
+    'wallpaper-screen': {name: '壁纸', url: 'https://i.postimg.cc/3wqFttL3/chan-90.png'},
+    'world-book-screen': {name: '世界书', url: 'https://i.postimg.cc/prCWkrKT/chan-74.png'},
+    'customize-screen': {name: '自定义', url: 'https://i.postimg.cc/vZVdC7gt/chan-133.png'},
+    'font-settings-screen': {name: '字体', url: 'https://i.postimg.cc/FzVtC0x4/chan-21.png'},
+    'tutorial-screen': {name: '教程', url: 'https://i.postimg.cc/6QgNzCFf/chan-118.png'},
+    'day-mode-btn': {name: '白昼模式', url: 'https://i.postimg.cc/Jz0tYqnT/chan-145.png'},
+    'night-mode-btn': {name: '夜间模式', url: 'https://i.postimg.cc/htYvkdQK/chan-146.png'},
+    'music-screen': {name: '音乐', url: 'https://i.postimg.cc/ydd65txK/1758451018266.png'},
+    'console-screen': {name: '控制台', url: 'https://i.postimg.cc/sfMwnRvn/ji-lichan-(128).png'},
+    'storage-analysis-screen': {name: '存储分析', url: 'https://i.postimg.cc/J0F3Lt0T/chan-107.png'},
+    'widget-market-screen': {name: '小组件', url: 'https://i.postimg.cc/NG2k67zS/ji-lichan-(138).png'},
+    'reader-bookshelf-screen': {name: '阅读器', url: 'https://i.postimg.cc/FHkvm6WG/ji-lichan-(41).png'},
+    'placeholder-app': {name: '<3', url: 'https://i.postimg.cc/kGSN7qSq/ji-lichan-(136).png'}
+};
+
+const peekScreenApps = {
+    'messages': { name: '消息', url: 'https://i.postimg.cc/Kvs4tDh5/export202509181826424260.png' },
+    'memos': { name: '备忘录', url: 'https://i.postimg.cc/JzD0xH1C/export202509181829064550.png' },
+    'cart': { name: '购物车', url: 'https://i.postimg.cc/pLwT6VTh/export202509181830143960.png' },
+    'transfer': { name: '中转站', url: 'https://i.postimg.cc/63wQBHCB/export202509181831140230.png' },
+    'browser': { name: '浏览器', url: 'https://i.postimg.cc/SKcsF02Z/export202509181830445980.png' },
+    'drafts': { name: '草稿箱', url: 'https://i.postimg.cc/ZKqC9D2R/export202509181827225860.png' },
+    'album': { name: '相册', url: 'https://i.postimg.cc/qBcdpqNc/export202509221549335970.png' },
+    'steps': { name: '步数', url: 'https://i.postimg.cc/5NndFrq6/export202509181824532800.png' },
+    'unlock': { name: 'unlock！', url: 'https://i.postimg.cc/28zNyYWs/export202509221542593320.png' },
+    'bag': { name: '翻包', url: 'https://i.postimg.cc/kGSN7qSq/ji-lichan-(136).png' }
+};
+
+const DEFAULT_COT_PRESETS = [
+    {
+        id: 'default',
+        name: '默认思维链',
+        items: [
+            {
+                id: 'cot_item_1',
+                name: '引子',
+                content: '[System Directive]:\n你必须严格遵守 [incipere] 协议。在回复前，请先进入 <thinking> 标签进行深度推演。\n请按以下步骤查阅 System Prompt 中的模块并思考：',
+                enabled: true
+            },
+            {
+                id: 'cot_item_2',
+                name: '准备动脑了吗？',
+                content: '---\n## 【前置规则】\n### **必须**读取所有<logic_rules>和<output_formats>：了解**所有**需要遵守的规则，然后进行以下步骤精简准确的思考',
+                enabled: true
+            },
+            {
+                id: 'cot_item_3',
+                name: '给我读设定！',
+                content: '---\n## 【行为校准】\n基于<char_settings>和<角色活人运转>构建角色人格\n### Phase1: person\n1. **自我意识校验 (Ref: <char_settings>和<角色活人运转>)**\n   - 是否塑造鲜活真实人格？\n   - 你（角色）是否具有自己的聊天习惯/风格？\n   - 你想如何回应我？',
+                enabled: true
+            },
+            {
+                id: 'cot_item_4',
+                name: '当个人吧。',
+                content: '### Phase2: Verisimilitude\n2.**真实聊天**\n   - 是否根据以下两点要求采用了真人聊天思路？\n    - 正常人的注意力是有限的，不会每句话都非得逐句回复。\n    - 不对已有信息进行重复反问。\n    - 断点处理：若与上一条消息间隔较久，默认双方只是自然忙碌后重新拿起手机或默认期间以其他方式保持联系，自然接续话题。',
+                enabled: true
+            },
+            {
+                id: 'cot_item_5',
+                name: '有特殊格式吗？',
+                content: '### Phase3: chat role\n3. **逻辑检索 (Ref: <logic_rules>)**\n   - 当前是否为双语对话情境？若无，跳过此条\n   - 是否需要输出状态栏？若无相关要求，则跳过此条',
+                enabled: true
+            },
+            {
+                id: 'cot_item_6',
+                name: '最后确认一下。',
+                content: '## 【最后确认】\n\n4. 整合<Chatting Guidelines>，是否合理自然回复且不偏离人设？回顾<output_formats>，输出消息格式是否正确？',
+                enabled: true
+            },
+            {
+                id: 'cot_item_7',
+                name: '尾声',
+                content: '每轮输出前，必须先严格按照<thinking>…</thinking>内的步骤进行逐条思考，无需重复其中的条目，但思考内容需精简准确、清晰、可执行，不得跳步骤。\n<thinking>中的所有分析必须在输出中完全落实，不得偏离、删减或弱化。\n\n格式：\n<thinking>\n...思考过程...\n</thinking>',
+                enabled: true
+            }
+        ]
+    }
+];
+
+const globalSettingKeys = [
+    'apiSettings', 'wallpaper', 'homeScreenMode', 'fontUrl', 'customIcons',
+    'apiPresets', 'bubbleCssPresets', 'myPersonaPresets', 'globalCss',
+    'globalCssPresets', 'fontPresets', 'homeSignature', 'insWidgetSettings', 'homeWidgetSettings',
+    'chatFolders', 'fontSizeScale', 'activePersonaId', 'moreProfileCardBg', 'statusBarPresets', 'themeSettings', 'themePresets', 'savedKeyboardHeight',
+    'globalSendSound', 'globalReceiveSound', 'multiMsgSoundEnabled', 'soundPresets', 'galleryPresets', 'chatBgLibrary', 'avatarLibrary', 'expansionLayout', 'homeFreeLayout', 'healthData', 'worldBookPresets', 'fishAudioKey',
+    'cotSettings', 'cotPresets', 'hasSeenVideoCallDisclaimer', 'hasSeenVideoCallAvatarHint',
+    'workshopSettings', 'workshopLlmPresets', 'workshopPromptPresets', 'homeLayoutOrder',
+    'homeLayoutPages', 'widgetTemplates', 'addedWidgets', 'backupReminderSettings',
+    'stUnlocked', 'homeScreenPresets', 'extrasLibrary', 'extrasApi', 'journalVectorApi', 'offlineTheaterCss', 'offlineTheaterCssPresets', 'offlineTheaterPresets', 'darkMode', 'listenTogether'
+];
+
+
+const appVersion = "2.2.3.UmU";
+const updateLog = [
+    {
+        version: "2.2.3.UmU",
+        date: "2026-11-29",
+        notes: [
+            "新增",
+            "Oh!匿",
+            "^提问箱功能，可转发给char或是戳穿char的马甲，提示词可自订",
+            "UmU桌宠",
+            "^萌萌的跟着你打字的小猫，可以提醒你健康/天气/行程",
+            "^长按可快速跳转最近聊天/控制台/教程/api/世界书/自定义",
+            "全局css/聊天css新增放大代码框功能",
+            "聊天css新增选择器列表，点击复制后可快速搜寻",
+            "导入锁功能角色卡与预设同步",
+            "投送图片放大后点击屏幕即可关闭",
+            "商城新增普通快递，会跑几天的物流才收到货",
+            "相遇新增开场白",
+            "^此版本更新前导入的酒馆卡，需要重新导入才能读取到开场白",
+            "相遇新增单独指定预设",
+            "相遇新增小窗/建立分支功能",
+            "相遇新增定位最新回复，可直接跳到最新回复的第一行就不用滑半天了",
+            "相遇css新增支持头像变量",
+            "修复",
+            "ovo备份世界书部分遗漏"
+        ]
+    },
+    {
+        version: "2.2.2.5.UmU",
+        date: "2026-11-26",
+        minor: true,
+        notes: [
+            "新增",
+            "Stargaze 星图",
+            "^点亮每一个重要日子，会送进提示词给 char 知道，星图可以随意滑动观看",
+            "状态栏预览室",
+            "^可直接查看状态栏样子快速选择应用，并新增收藏搜寻功能",
+            "全局/聊天美化导入自动应用开关",
+            "创建分支新增是否继承小功能纪录开关",
+            "相遇 CSS 新增保存预设/导入文件功能",
+            "修正",
+            "绘图工坊解析兼容修复、投送弹窗 iOS 灵动岛遮挡、LLM API 400 报错",
+            "Upod 全局同步修复",
+            "部分 UI 错误显示"
+        ]
+    },
+    {
+        version: "2.2.2.UmU",
+        date: "2026-11-22",
+        notes: [
+            "新增",
+            "心情戳章簿",
+            "^每天双方选代表当日心情的表情印章，写下一句短语，有月结",
+            "那天",
+            "^可以看char的一天，每天23点之后才能生成查看。可以随便点点做了很多互动，有个小彩蛋自己点点可以发现",
+            "Upod",
+            "^一起听功能，一个非常喜欢的文艺复兴的ui。使用前先滑动轮盘到设置最下方看教程",
+            "慢慢",
+            "^让他陪你把一件事从0做到100",
+            "时光胶囊",
+            "^互相写给未来的对方一封信",
+            "钱包",
+            "^转帐数字不会再维持虚无，购买东西或接收转帐余额都会有变动，有亲属卡",
+            "商城玩法重置",
+            "^可查看自己的订单、物流、购买的物品、消费纪录、优惠券等，可搜索关键字购买物品，可买给char或是买给自己，跟钱包连动",
+            "收藏",
+            "^收藏文字讯息、语音、文字图片，可以分享给char",
+            "向量记忆",
+            "字体预览室",
+            "^入口在自定义以及聊天设置的快捷字体，UmU开启期间不会再重新读取",
+            "新增四款UmU应用图标",
+            "gpt生图锁脸",
+            "小游戏新增翻牌配对与大富翁，两者皆可自定义",
+            "日历新增节日开关",
+            "minimax语音",
+            "查手机可编辑壁纸图标小组件",
+            "相遇新增字数与人称",
+            "修复",
+            "外语char语音译文朗读",
+            "相遇提示词错误",
+            "提示词整理优化",
+            "夜间模式输入框字色错误"
+        ]
+    },
+    {
+        version: "2.2.0.UmU",
+        date: "2026-11-15",
+        notes: [
+            "新增",
+            "相遇",
+            "^线下模式，可以使用思维链或是预设，总结摘要可以选择是否送到线上日记接续线上聊天剧情",
+            "心笺",
+            "^画板功能，双方可以互相投送短句，接收时可以查看一笔一画书写传递的内容，支持中英书写",
+            "陪伴",
+            "^此功能仅支持ios系统，可以让char查看你的手机状态，知道你是否出门/离家、电池状态、使用app状态、天气等等",
+            "讯息置顶",
+            "^在聊天页面上方，双方都可以置顶重要讯息，置顶框支持自定义或是隐藏",
+            "Fish Audio语音",
+            "^聊天的语音气泡、通话说的话都可以播放，通话可以选择点击播放或是自动播放，请注意额度消耗",
+            "旁白模式",
+            "umu夜间模式",
+            "^可单独切换日夜间，或是跟随系统",
+            "番外新增世界书、思维链、预设选择",
+            "绘图工坊新增nai v5模型",
+            "表情包匹配弹窗新增自定css",
+            "创建角色可直接导入文档",
+            "右滑上一页手势",
+            "tk系统基础指令详细分析",
+            "CF后台兼容番外、相遇与陪伴功能，需要使用请更新worker",
+            "小游戏猜数字、抽鬼牌新增帮帮我/手下留情功能",
+            "修复",
+            "桌面小组件掉格式",
+            "跟ovo的备份兼容修复",
+            "若有使用Cloudflare后台，此次更新请务必记得fork GitHub仓库并更新CF worker"
+        ]
+    },
+    {
+        version: "2.1.9.UmU",
+        date: "2026-11-04",
+        notes: [
+            "新增",
+            "美化挑选室",
+            "^一个可以直接根据缩图预览选择美化的便利功能，挑选更换更方便快速。",
+            "^目前设置最多一次加载60套美化，多的会自动清除缓存避免耗能闪退，实测一口气看完三百多个美化都没问题。如果出现闪退问题多次，请反馈给我降低加载数量。",
+            "小游戏",
+            "^内含骰子、1a2b猜数字、抽鬼牌、女巫的毒药四种小游戏。",
+            "^骰子直接在聊天页面显示；抽鬼牌与女巫的毒药会先让系统抽取再显示回复以节省调用次数",
+            "番外",
+            "^可存档番外/小剧场，随时游玩并且回看结果，回看结果内建小说阅读器，也可直接续写剧情",
+            "纸条",
+            "^让char随机给你写下一些密语",
+            "聊天美化设置新增快捷字体，快速调整字体跟大小",
+            "聊天美化覆盖，调完适配直接覆盖预设",
+            "状态栏删除",
+            "表情包搜寻/编辑",
+            "拍一拍新增长按气泡触发，适合没有头像的美化",
+            "头像库",
+            "^分为char、user以及情头分类",
+            "时间感知加强消息隐藏",
+            "控制台最新送出消息快速定位",
+            "日记可直接新增空白日记",
+            "修复",
+            "旧主屏幕预设排序出错",
+            "拍一拍名称错误/逻辑加强",
+            "日记错误段落格式"
+        ]
+    },
+    {
+        version: "2.1.8.UmU",
+        date: "2026-10-27",
+        notes: [
+            "新增",
+            "美化轮换",
+            "^可设定每次进聊天或时间随机轮换聊天页美化，可自定随机美化范围。避免切换美化卡顿，所以在聊天页面内不会马上轮换",
+            "日历",
+            "^双方都可记录一些重要日子或是行程，新增减少会互相提醒",
+            "健康",
+            "^内含经期与用药追踪，可以自由选择是否让char知道并提醒，使用前请看该功能下方描述",
+            "更换UmU应用图标",
+            "^新增四款桌面图标，更换图标需在浏览器选择好之后重新加入到桌面",
+            "聊天拓展内部按钮可自定顺序/隐藏不常用功能",
+            "聊天壁纸库",
+            "识图可一次发多张图",
+            "主屏幕编辑改为可以随意放置app与小组件，位置不互相吸附限制",
+            "表情包匹配弹窗新增夜间模式",
+            "聊天记录搜索可定位",
+            "世界书预设，可储存并一键切换世界书配置",
+            "修复",
+            "优化编辑主屏幕长按触发效果",
+            "修复并优化储存分析",
+        ]
+    },
+    {
+        version: "2.1.3.UmU",
+        date: "2026-10-22",
+        notes: [
+            "新增",
+            "查手机动态新增user动态",
+            "^可以自己发让char回复，也可以筛选只显示char的动态",
+            "投票",
+            "问卷",
+            "^有单向跟双向两种类型，单向是对方填完就可以查看答案；双向是两方都填完才可以互相看答案。问卷填完都会自动保存随时回看",
+            "拍一拍",
+            "双语聊天气泡外自动翻译",
+            "输入框内文字字体跟随全局",
+            "自动总结日记",
+            "修复",
+            "教程中备份数据字体异常",
+            "CF后台消息系统通知部分缺失",
+            "暂停调用无法停止消息输入",
+            "无法建立分支存档",
+            "安卓通知错误",
+            "因user未取名无法识别格式导致发送出文字表情包",
+            "!若有使用Cloudflare后台，此次更新请务必记得fork GitHub仓库并更新CF worker",
+        ]
+    },
+    {
+        version: "2.1.1.UmU",
+        date: "2026-10-17",
+        notes: [
+            "1900UwU二改版——UmU",
+            "基于1900UwU1.8.8版本二改，修复了一些问题以及增加一点自己觉得实用的小功能",
+            "非常感谢源代码的三位老师",
+            "^源代码来源：**EE、1900、莫由**（论坛功能by莫由）",
+            "前排特别感谢",
+            "感谢糯米机 **糯糯 TO** 两位老师对「Cloudflare 后台消息」的想法授权",
+            "感谢**yuan**老师对「快速设置api」的想法授权",
+            "功能介绍",
+            "新增",
+            "Cloudflare 后台消息",
+            "^解决ios用户开音频保活导致音频通道被占用的问题，用CF后台可以边听音乐边等回复，不需要音频保活，就算UwU完全关闭也可以收到主动/被动消息。",
+            "系统级通知弹窗",
+            "三击触发api快速设置",
+            "表情包匹配与弹窗高度自定",
+            "美化搜寻与最爱置顶",
+            "暂停调用api",
+            "表情包导入/编辑分组名称/导出表情包txt",
+            "全局css导入/搜索代码/重置",
+            "世界书导入/排序文件夹优先",
+            "主动消息新增安静时段",
+            "壁纸url应用",
+            "主屏幕预设保存/导入/导出（导出可选择是否一起导出小组件，仅限小组件作者本身分享使用，若非作者请勿随意二传他人作品）",
+            "副api后台消息",
+            "日记导出txt/导出导入json",
+            "api模型搜索",
+            "修复",
+            "数据管理分析中角色储存相关错误/聊天记录重复计算",
+            "世界书无法移动到文件夹",
+            "美化代码搜索无高亮/定位",
+            "长按气泡选中文字触发手机系统工具列",
+            "部分svg手机端消失",
+            "T.T提示词char无法主动发起通话",
+            "添加小组件弹窗预览卡片压缩",
+            "自定义内残留的音乐图标",
+        ]
+    },
+    {
+        version: "1.8.9",
+        date: "2026-07-28",
+        notes: [
+            "世界书的插入位置改动：世界书·前拆分为：世界书·破限、世界书·前；世界书后拆分为：世界书·后、世界书·聊天补充。",
+            "新增第二套提示词（T.T），聊天、通话都有，通话没测试过。在思维链界面切换，内配置了默认思维链。详细说明见dc",
+            "原·存储空间大改，新增：详细可视化，分类导出导入，图片缓存清理。",
+            "新增逻辑：user最新一轮发言会被包裹在<user_input>中，思维链撰写可引用此标签。",
+            "新增：noval生图解锁vibe组的使用，可以导入官网的vibe组，去wbz跑图论坛找找看也有很多老师分享的vibe组，用之前请先询问是否支持导入小手机。（在此力荐“哇哦哦哦”老师的vibe）",
+            "新增：阅读器，增加和char一起……骗你的，就是个普普通通阅读器！但可以文生图（只测试了noval），因为就算为了这点醋包的饺子！生成后在当前章节会插入段评小标识，点击后查看图片。",
+        ]
+    },
+    {
+        version: "1.8.6",
+        date: "2026-04-23",
+        notes: [
+            "用claude模型用不了思维链，不要开！",
+            "尝试修了小克400（修的不知道成功没，可反馈）",
+            "改了聊天记录在提示词里的位置，使用默认思维链的可尝试不开思维链了（毕竟我思维链写的也不咋地）。自测学习上下文句式固化问题有改善。",
+            "更改了日记的格式生成要求，改为xml标签输出，原日记格式世界书的强制要求纯json相关条例需更改",
+        ]
+    },
+    {
+        version: "1.8.5",
+        date: "2026-02-18",
+        notes: [
+            "聊天功能新增：视频通话/语音通话，用户打电话入口在功能面板里，char主动打电话需在聊天设置里打开开关",
+            "思维链页面新增：通话专属cot设置，可开可不开，已内置默认思维链，支持自定义",
+            "**操作指南：所有人！去dc小手机主频道看使用教程视频！**",
+            "—————————————",
+            "通话结束后自动总结，仅总结内容进入上下文。",
+            "如总结失败，可以在通话记录里找到那次记录，点开，重新总结。如果频繁失败，可以复制通话记录里的全部内容找其他ai给你总结。",
+            "如何查看总结内容？：进入调试模式，点击那个“视频通话结束”的系统消息，可以看到总结内容",
+        ]
+    },
+    {
+        version: "1.8.4",
+        date: "2026-02-14",
+        notes: [
+            "新增卡COT思维链，原理同酒馆，部分预设条目改自吱吱的过境预设，卡cot方法原理来自KKM的预设教程，非常感谢！",
+            "思维链目前应该仅对**Open AI**的**Gemini**模型生效，其他模型暂未测试。",
+            "位置：404-Menu界面，默认为关闭状态，按需开启，内置默认思维链，支持自定义思维链，支持自定义思维链导入导出。",
+            "思维链功能可能会影响AI的回复风格，但开启后在回复条数的自然程度和各特殊消息的使用上有明显进步，请根据实际情况选择开启。",
+        ]
+    },
+    {
+        version: "1.8.3",
+        date: "2026-01-27",
+        notes: [
+            "1.日记功能升级！新增摘要总结风格，支持自定义风格。",
+            "现在生成日记会自动带入聊天室背景，无需重复绑定。",
+            "优化了日记生成的提示词，摘要风格更客观、时间线更清晰。",
+            "智能迁移：旧版日记关联已自动优化，去除了重复的背景设定。",
+            "合并精简：新增多选日记进行合并，将多篇日记整合成一篇连贯、精简的“回忆录”，自动梳理时间线。",
+            "参考过往：生成新日记时，可选择**参考已收藏的日记**。AI 会读取您收藏的重点回忆，确保新内容的连贯性，避免重复记录。",
+            "—————————————",
+            "2. 全新商城系统",
+            "自定义分类：支持自定义分类名称和提示词。商城首页点击右上角 “＋”",
+            "自选开关：如果不喜欢商城干扰聊天，可以在设置中关闭此功能。（仅关闭char不主动给你买东西和代付，你仍然可以单方面使用商城）",
+            "—————————————",
+            "3. 偷看界面 x 商城联动",
+            "在偷看模式下，进入 “购物车”应用，点击底部的“结算”按钮，可以直接帮Ta买单。在偷看界面结算后，系统会自动跳转回聊天界面，并发送一条 “我为Ta清空了购物车” 的订单消息。",
+            "4. 全局css救援",
+            "任何界面里快速点5下，呼出救援面板一键清空全局css框内容"
+        ]
+    },
+    {
+        version: "1.8.2",
+        date: "2025-01-24",
+        notes: [
+            "修了一点bug，提示音现在正常可以使用了",
+            "解除了自定义css区域的限制，现在可以用全局变量之类的了，但是仍旧只生效于聊天室内！",
+            "过往的美化有少量类名前面没加#chat-room-screen的可能有偏移！比如顶栏底栏的一些小地方，给美化老师们跪下了TT",
+            "修了一些bug，做了提示音，【开始生成】是点让ai回复的那个按钮触发的音效，收到回复是发消息给你触发的音效",
+            "做了朋友的一个纯点菜功能，选定指定片段截图，但是有bug截取不到气泡啥的只有纯文字和背景",
+            "—————————分割线————————",
+            "刚接触章鱼机的有使用相关问题先看主屏幕→教程→更新日志，全都翻一遍！",
+            "其次再看聊天列表底部导航栏→通话图标，点击之后有详细的新版本更新说明，全都翻一遍！",
+            "如果出现报错日志，自己看不懂就复制日志内容发给ai问",
+            "还有问题就去尾巴镇→ee小手机区→标注搜索：小章鱼UwU问题自助",
+            "关于状态栏是肯定要和ai肘击的，很难一步到位，状态栏不是必需品，会影响ai的回复质量",
+            "以上这些能囊括90%的解决方法，尽量不要就基础问题消耗无偿答疑老师们的热情，亲亲你们！",
+        ]
+    },
+    {
+        version: "1.8.0",
+        date: "2025-01-15",
+        notes: [
+            "先别点【我知道了】，看完看完看完",
+            "本次更新的群成员私聊和Ta相册皆为【测试中】功能，不知道效果如何，均做了可选开关，不开也不影响正常玩",
+            "🔍 搜索页: 快速查找聊天记录，支持关键词高亮。",
+            "🖼️ TA 相册: 在聊天设置管理角色的专属相册，在聊天设置里开启此开关后，聊天时角色可直接发送你已经上传的图片（最好使用url）。",
+            "📢 群公告: 群聊设置中新增公告功能，重要信息置顶显示。",
+            "🤫 群内私聊: 群聊中支持成员间发起私聊，双击群聊标题可查看，八卦吐槽更方便。",
+            "📝 群聊总结: 智能总结群聊记录，自动关联当前群聊世界书，内置提示词。",
+            "📒 token：角色资料卡处（联系人界面点击角色头像），粗略统计角色当前聊天室的token，并不完全准确仅作参考！",
+            "—————————分割线————————",
+            "刚接触章鱼机的有使用相关问题先看主屏幕→教程→更新日志，全都翻一遍！",
+            "其次再看聊天列表底部导航栏→通话图标，点击之后有详细的新版本更新说明，全都翻一遍！",
+            "如果出现报错日志，自己看不懂就复制日志内容发给ai问",
+            "还有问题就去尾巴镇→ee小手机区→标注搜索：小章鱼UwU问题自助",
+            "关于状态栏是肯定要和ai肘击的，很难一步到位，状态栏不是必需品，会影响ai的回复质量",
+            "以上这些能囊括90%的解决方法，尽量不要就基础问题消耗无偿答疑老师们的热情，亲亲你们！",
+        ]
+    },
+    {
+        version: "1.7.2",
+        date: "2025-01-15",
+        notes: [
+            "先别点【我知道了】，看完看完看完",
+            "刚接触章鱼机的有使用相关问题先看主屏幕→教程→更新日志，全都翻一遍！",
+            "其次再看聊天列表底部导航栏→通话图标，点击之后有详细的新版本更新说明，全都翻一遍！",
+            "如果出现报错日志，自己看不懂就复制日志内容发给ai问",
+            "还有问题就去尾巴镇→ee小手机区→标注搜索：小章鱼UwU问题自助",
+            "关于状态栏是肯定要和ai肘击的，很难一步到位，状态栏不是必需品，会影响ai的回复质量",
+            "以上这些能囊括90%的解决方法，尽量不要就基础问题消耗无偿答疑老师们的热情，亲亲你们！",
+        ]
+    },
+    {
+        version: "1.6.0",
+        date: "2025-01-04",
+        notes: [
+            "本次更新：更迭了表情包的机制，过往的机制因比较占token弃用，所以以前聊天记录的不再渲染。",
+            "批量导入表情包时使用英文/中文的冒号都可以。",
+            "现在的表情包如何使用？批量导入时填写分组名称，一定要填！未分类的表情包不能被char使用（包括你以前的表情包都属于未分类）；然后在侧边栏给char选择他可以使用的表情包分组即可。",
+            "以前的表情包统一归类到未分类里，想给char使用时一定要多选时→转移分组→自己分一下类。",
+            "偷看手机的数据现在不会退出即清空了，想生成下一次之前点击右上角的删除一键清空即可。",
+            "有任何报错请首先在dc小手机区标注内搜索uwu，有自助答疑清单，不要就基础问题消耗无偿答疑老师们的热情，亲亲你们！",
+            "过往更新说明 及 功能使用说明 重复观看指路→主屏幕的教程app→更新说明！新手宝宝一定要看哦。",
+        ]
+    },
+    {
+        version: "1.5.0",
+        date: "2025-12-17",
+        notes: [
+            "本次更新：应该大大降低了日记生成出错的概率，感谢匿名小宝自发修改测试并提供的修复代码！",
+            "匿名小宝捎来讯息：感谢所有一直为爱发电、无私分享代码的开发小手机的老师们！",
+            "在此私心也想对所有为爱发电做UwU美化以及答疑解惑的老师们表示感谢！鞠躬——！",
+        ]
+    },
+    {
+version: "1.4.0",
+date: "2025-12-12",
+notes: [
+    "本次更新：GitHub云端备份功能上线！指路→主屏幕的【教程】app→划到页面最底部即可看到。（UI从其他地方搬的，懒得做美化了！将就用吧对不起！）",
+    "主要功能：一键上传/恢复最新备份。配置好后，备份数据直接存到你自己的GitHub私人仓库里，恢复即从你的仓库中自动选取时间戳最新的备份文件导入恢复。",
+    "配置太难不会弄？别慌！点击配置栏旁边的【蓝色小问号图标】，里面内置了手把手的保姆级教程。不要被英文吓到，跟着步骤点几下，配置一次，终身受益。",
+    "测试中功能，不一定有用：配置完成后，可根据自身需要开启【自动备份开关】！设置好频率（比如每24小时），以后只要你打开这个网页，它就会在后台悄悄帮你把存档上传到云端，再也不用担心忘记备份了。",
+    "特别提醒：为了你的数据安全，在GitHub账户中获取的 Token (以 ghp_ 开头的那一串) 和仓库名称请务必自己保存好，不要发给别人哦！",
+    "过往更新说明重复观看指路→主屏幕的教程app→更新说明！",
+    ]
+    },
+    {
+        version: "1.3.0",
+        date: "2025-11-11",
+        notes: [
+            "务必仔细观看！重复观看指路→主屏幕的教程app→更新说明！",
+            "新增：双语模式，位于聊天界面的侧边栏内，当char为外国人而你想要更沉浸式的对话时，可按需开启，开启后会将“外文中文）”的消息识别成双语消息气泡，注意！中文翻译必须在括号内，点击气泡后展开翻译。",
+            "新增：流式传输开关，位于api设置界面，开跟不开不知道有什么区别，总之做了嗯嗯。没改之前默认是流式传输，如果非流出不来就开流式，流式出不来就关流式，都出不来我也没招了！",
+            "补充教学：发现有些宝宝还有地方不太清楚怎么使用，补充一下",
+            "2. 回忆日记：生成日记后，需点亮该篇日记右上角的☆按钮收藏，收藏后该篇日记才会作为char的回忆加入聊天上下文中",
+            "3. 日记使用拓展方法：日记内容可编辑，当日记篇数过多/char被日记内的主观形容影响性格较大时，可以将你需要保留的日记内容复制给某个ai（豆包、deepseek、哈吉米都行）进行大总结，指令参考：以全客观的、不参杂任何主观情绪，以第三人称视角按照时间顺序总结发生过的事件和关键语句。然后将返回的总结塞进日记收藏加入上下文即可。",
+        ]
+    },
+    {
+        version: "1.2.0",
+        date: "2025-10-15",
+        notes: [
+            "新增：世界书批量删除功能，长按条目即可进入多选删除模式，支持分类全选。",
+        ]
+    },
+    {
+        version: "1.1.0",
+        date: "2025-10-13",
+        notes: [
+            "新增：番茄钟，可以创建专注任务并绑定char和自己的人设预设（仅可从预设中选择），在列表中左滑删除任务。专注期间想摸鱼了可以戳一戳头像，ta会对你做出回复。每个专注界面的设置键可以自定义鼓励频率和限制自己戳一戳的次数，超过次数则ta不会再理你，请补药偷懒，努力专注吧！",
+            "新增：两个桌面小组件，现所有小组件都可以通过点击来自定义图片和文字",
+        ]
+    },
+    // ... 其他更新日志可以在 tutorial.js 中处理，这里保留最新的即可，或者全部保留
+];
+
+// 全局变量
+var db = {
+    characters: [],
+    groups: [],
+    apiSettings: {
+        backendMode: 'audio',
+        backendUrl: '',
+        backendToken: '',
+        backendPushEnabled: false,
+        backendUserId: ''
+    },
+    wallpaper: 'https://i.postimg.cc/W4Z9R9x4/ins-1.jpg',
+    myStickers: [],
+    homeScreenMode: 'night',
+    worldBooks: [],
+    fontUrl: '',
+    customIcons: {},
+    apiPresets: [],
+    bubbleCssPresets: [],
+    myPersonaPresets: [],
+    fontPresets: [],
+    globalCss: '',
+    darkMode: 'off',
+    globalCssPresets: [],
+    homeSignature: '编辑个性签名...',
+    insWidgetSettings: {
+        avatar1: 'https://i.postimg.cc/Y96LPskq/o-o-2.jpg',
+        bubble1: 'love u.',
+        avatar2: 'https://i.postimg.cc/GtbTnxhP/o-o-1.jpg',
+        bubble2: 'miss u.'
+    },
+    chatFolders: [],
+    fontSizeScale: 1.0,
+    savedKeyboardHeight: null,
+    activePersonaId: null,
+    moreProfileCardBg: 'https://i.postimg.cc/XvFDdTKY/Smart-Select-20251013-023208.jpg',
+    statusBarPresets: [],
+    themeSettings: {
+        global: {
+            iconColor: '#000000',
+            textColor: '#2a3032',
+            titleColor: '#000000',
+            backgroundColor: '#ffffff'
+        },
+        wallpapers: {
+            contacts: '',
+            chats: '',
+            more: ''
+        },
+        bottomNav: {
+            iconColor: '#999999',
+            activeIconColor: '#2a3032',
+            items: [
+                { defaultIcon: '', activeIcon: '' },
+                { defaultIcon: '', activeIcon: '' },
+                { defaultIcon: '', activeIcon: '' },
+                { defaultIcon: '', activeIcon: '' }
+            ]
+        },
+        chatScreen: {
+            bottomBarColor: '#ffffff',
+            iconColor: '#000000',
+            folderPillColor: '#ffffff'
+        }
+    },
+    themePresets: [],
+    globalSendSound: '',
+    globalReceiveSound: '',
+    multiMsgSoundEnabled: false,
+    soundPresets: [],
+    galleryPresets: [],
+    chatBgLibrary: [], avatarLibrary: [],
+    expansionLayout: { order: [], hidden: [] },
+    extrasLibrary: [],
+    offlineTheaterCss: '',
+    offlineTheaterCssPresets: [],
+    offlineTheaterPresets: [],
+    homeFreeLayout: { enabled: false, pos: {} },
+    healthData: { periods: [], meds: [], logs: {} },
+    worldBookPresets: [],
+    fishAudioKey: '',
+    cotSettings: {
+        enabled: false,
+        activePresetId: 'default',
+        prefillEnabled: true,
+        callPrefillEnabled: true
+    },
+    cotPresets: JSON.parse(JSON.stringify(DEFAULT_COT_PRESETS)),
+    workshopSettings: {
+        provider: '',
+        apiType: 'official',
+        apiUrl: '',
+        apiKey: '',
+        model: '',
+        width: 832,
+        height: 1216,
+        cfgScale: 5.0,
+        rateLimit: 45,
+        positivePrompt: '',
+        characterPrompt: '',
+        negativePrompt: '',
+        llmIndependentApi: false,
+        llmApiPresetId: '',
+        gptLlmIndependentApi: false,
+        gptLlmApiPresetId: '',
+        boundCharacters: []
+    },
+    workshopLlmPresets: [],
+    workshopPromptPresets: [],
+    widgetTemplates: [],
+    addedWidgets: [],
+    backupReminderSettings: {
+        enabled: true,
+        interval: 3,
+        lastReminderTime: 0
+    }
+};
+
+
+var currentChatId = null;
+var currentChatType = null;
+var isGenerating = false;
+var longPressTimer = null;
+var isInMultiSelectMode = false;
+var editingMessageId = null;
+var currentPage = 1;
+var currentTransferMessageId = null;
+var currentEditingWorldBookId = null;
+var currentStickerActionTarget = null;
+var currentJournalDetailId = null;
+var currentQuoteInfo = null;
+var isDebugMode = false;
+var currentFolderId = 'all';
+var currentFolderActionTarget = null;
+var currentGroupAction = {type: null, recipients: []};
+var isRawEditMode = false;
+var isStickerManageMode = false;
+var selectedStickerIds = new Set();
+var isWorldBookMultiSelectMode = false;
+var selectedWorldBookIds = new Set();
+var generatingPeekApps = new Set();
+var selectedMessageIds = new Set();
+var currentStickerCategory = 'recent';
+const MESSAGES_PER_PAGE = 50;
+
+
+// Dexie 数据库初始化
+var dexieDB; // 声明全局变量，但不初始化
+
+function initDatabase() {
+    dexieDB = new Dexie('章鱼喷墨机DB_ee');
+    dexieDB.version(1).stores({
+        storage: 'key, value'
+    });
+    dexieDB.version(8).stores({
+        characters: '&id',
+        groups: '&id',
+        worldBooks: '&id',
+        myStickers: '&id',
+        globalSettings: 'key',
+        workshopHistory: '++id, timestamp',
+        workshopVibeGroups: '++id',
+        characterPhotos: '++id, charId, timestamp',
+        customFonts: '&id',
+        reader_books: '&id, lastReadTime',
+        reader_chapters: '&id, bookId',
+        reader_comments: '++id, bookId, [bookId+chapterIndex+paragraphIndex]'
+    });
+    dexieDB.version(7).stores({
+        characters: '&id',
+        groups: '&id',
+        worldBooks: '&id',
+        myStickers: '&id',
+        globalSettings: 'key',
+        workshopHistory: '++id, timestamp',
+        workshopVibeGroups: '++id',
+        characterPhotos: '++id, charId, timestamp',
+        customFonts: '&id',
+        reader_books: '&id, lastReadTime',
+        reader_chapters: '&id, bookId'
+    });
+    dexieDB.version(6).stores({
+        characters: '&id',
+        groups: '&id',
+        worldBooks: '&id',
+        myStickers: '&id',
+        globalSettings: 'key',
+        workshopHistory: '++id, timestamp',
+        workshopVibeGroups: '++id',
+        characterPhotos: '++id, charId, timestamp',
+        customFonts: '&id',
+        reader_books: '&id',
+        reader_chapters: '&id, bookId'
+    });
+    dexieDB.version(5).stores({
+        characters: '&id',
+        groups: '&id',
+        worldBooks: '&id',
+        myStickers: '&id',
+        globalSettings: 'key',
+        workshopHistory: '++id, timestamp',
+        workshopVibeGroups: '++id',
+        characterPhotos: '++id, charId, timestamp',
+        customFonts: '&id'
+    });
+    dexieDB.version(4).stores({
+        characters: '&id',
+        groups: '&id',
+        worldBooks: '&id',
+        myStickers: '&id',
+        globalSettings: 'key',
+        workshopHistory: '++id, timestamp',
+        workshopVibeGroups: '++id',
+        characterPhotos: '++id, charId, timestamp'
+    }).upgrade(async tx => {
+        console.log("Upgrading database to version 2...");
+        const oldData = await tx.table('storage').get('章鱼喷墨机');
+        if (oldData && oldData.value) {
+            console.log("Old data found, starting migration.");
+            const data = JSON.parse(oldData.value);
+            if (data.characters) await tx.table('characters').bulkPut(data.characters);
+            if (data.groups) await tx.table('groups').bulkPut(data.groups);
+            if (data.worldBooks) await tx.table('worldBooks').bulkPut(data.worldBooks);
+            if (data.myStickers) await tx.table('myStickers').bulkPut(data.myStickers);
+            
+            const settingsToMigrate = {
+                apiSettings: data.apiSettings || {},
+                wallpaper: data.wallpaper || 'https://i.postimg.cc/W4Z9R9x4/ins-1.jpg',
+                homeScreenMode: data.homeScreenMode || 'night',
+                fontUrl: data.fontUrl || '',
+                customIcons: data.customIcons || {},
+                apiPresets: data.apiPresets || [],
+                bubbleCssPresets: data.bubbleCssPresets || [],
+                myPersonaPresets: data.myPersonaPresets || [],
+                globalCss: data.globalCss || '',
+                darkMode: data.darkMode || (() => { try { return localStorage.getItem('uwu_dark_mode') || 'off'; } catch (e) { return 'off'; } })(),
+                globalCssPresets: data.globalCssPresets || [],
+                homeSignature: data.homeSignature || '编辑个性签名...',
+                insWidgetSettings: data.insWidgetSettings || { avatar1: 'https://i.postimg.cc/Y96LPskq/o-o-2.jpg', bubble1: 'love u.', avatar2: 'https://i.postimg.cc/GtbTnxhP/o-o-1.jpg', bubble2: 'miss u.' },
+                homeWidgetSettings: data.homeWidgetSettings || defaultWidgetSettings,
+            moreProfileCardBg: data.moreProfileCardBg || 'https://i.postimg.cc/XvFDdTKY/Smart-Select-20251013-023208.jpg',
+            cotSettings: data.cotSettings || { enabled: false, activePresetId: 'default' },
+            cotPresets: data.cotPresets || JSON.parse(JSON.stringify(DEFAULT_COT_PRESETS)),
+            workshopSettings: {
+                provider: '', apiType: 'official', apiUrl: '', apiKey: '', model: '',
+                width: 832, height: 1216, cfgScale: 5.0, rateLimit: 45,
+                positivePrompt: '', characterPrompt: '', negativePrompt: '', llmIndependentApi: false, llmApiPresetId: '', gptLlmIndependentApi: false, gptLlmApiPresetId: '', boundCharacters: []
+            },
+            workshopLlmPresets: [],
+            workshopPromptPresets: [],
+            homeLayoutOrder: ['widget-top', 'widget-ins', 'app-chat', 'app-api', 'app-wallpaper', 'app-worldbook', 'app-customize', 'app-tutorial', 'app-reader', 'widget-heart', 'app-placeholder'],
+            widgetTemplates: [],
+            addedWidgets: []
+        };
+
+
+            const settingsPromises = Object.entries(settingsToMigrate).map(([key, value]) =>
+                tx.table('globalSettings').put({ key, value })
+            );
+            await Promise.all(settingsPromises);
+            
+            await tx.table('storage').delete('章鱼喷墨机');
+            console.log("Migration complete. Old data removed.");
+        } else {
+            console.log("No old data found to migrate.");
+        }
+    });
+}
+
+// 数据保存与加载
+// 保存排队执行：同一时刻只跑一次写入事务，避免同步消息、注册通知等地方同时保存时互相冲突
+// （iOS 上并发写入偶尔会报 "Failed to delete record from object store"）。失败时等一下重试一次。
+let saveDataQueue = Promise.resolve();
+const saveData = () => {
+    const run = async () => {
+        try {
+            await saveDataOnce();
+        } catch (error) {
+            console.warn('[saveData] 保存失败，稍后重试一次：', error);
+            await new Promise(resolve => setTimeout(resolve, 400));
+            await saveDataOnce();
+        }
+    };
+    const next = saveDataQueue.then(run, run);
+    saveDataQueue = next.catch(() => {});
+    return next;
+};
+
+const saveDataOnce = async () => {
+    if (!dexieDB) return;
+    if (typeof syncAllActiveArchives === 'function') {
+        syncAllActiveArchives();
+    }
+    await dexieDB.transaction('rw', dexieDB.tables, async () => {
+        await dexieDB.characters.bulkPut(db.characters);
+        await dexieDB.groups.bulkPut(db.groups);
+        await dexieDB.worldBooks.bulkPut(db.worldBooks);
+        await dexieDB.myStickers.bulkPut(db.myStickers);
+
+        const settingsPromises = globalSettingKeys.map(key => {
+            if (db[key] !== undefined) {
+                return dexieDB.globalSettings.put({ key: key, value: db[key] });
+            }
+            return null;
+        }).filter(p => p);
+        await Promise.all(settingsPromises);
+    });
+};
+
+const loadData = async () => {
+    const [characters, groups, worldBooks, myStickers, settingsArray] = await Promise.all([
+        dexieDB.characters.toArray(),
+        dexieDB.groups.toArray(),
+        dexieDB.worldBooks.toArray(),
+        dexieDB.myStickers.toArray(),
+        dexieDB.globalSettings.toArray()
+    ]);
+
+    db.characters = characters;
+    db.groups = groups;
+    db.worldBooks = worldBooks;
+    db.myStickers = myStickers;
+
+    // 兼容旧数据：为没有 type 的世界书条目默认设置为 'entry'
+    db.worldBooks.forEach(item => {
+        if (!item.type) {
+            item.type = 'entry';
+        }
+    });
+
+    // 修复孤儿条目：父文件夹已不存在的条目放回根目录，避免世界书页看不到
+    const wbIdSet = new Set(db.worldBooks.map(w => w.id));
+    const orphanWbs = db.worldBooks.filter(w => w.parentId && !wbIdSet.has(w.parentId));
+    if (orphanWbs.length > 0) {
+        orphanWbs.forEach(w => { w.parentId = null; });
+        try { await dexieDB.worldBooks.bulkPut(orphanWbs); } catch (e) { console.error('修复孤儿世界书失败', e); }
+    }
+
+    const settings = settingsArray.reduce((acc, { key, value }) => {
+        acc[key] = value;
+        return acc;
+    }, {});
+
+    globalSettingKeys.forEach(key => {
+        const defaultValue = {
+            apiSettings: {
+        backendMode: 'audio',
+        backendUrl: '',
+        backendToken: '',
+        backendPushEnabled: false,
+        backendUserId: ''
+    },
+            wallpaper: 'https://i.postimg.cc/W4Z9R9x4/ins-1.jpg',
+            homeScreenMode: 'night',
+            fontUrl: '',
+            customIcons: {},
+            apiPresets: [],
+            bubbleCssPresets: [],
+            myPersonaPresets: [],
+            fontPresets: [],
+            globalCss: '',
+            globalCssPresets: [],
+            homeSignature: '编辑个性签名...',
+            insWidgetSettings: { avatar1: 'https://i.postimg.cc/Y96LPskq/o-o-2.jpg', bubble1: 'love u.', avatar2: 'https://i.postimg.cc/GtbTnxhP/o-o-1.jpg', bubble2: 'miss u.' },
+            homeWidgetSettings: defaultWidgetSettings,
+            activePersonaId: null,
+            moreProfileCardBg: 'https://i.postimg.cc/XvFDdTKY/Smart-Select-20251013-023208.jpg',
+            globalSendSound: '',
+            globalReceiveSound: '',
+            multiMsgSoundEnabled: false,
+            soundPresets: [],
+            galleryPresets: [],
+            chatBgLibrary: [], avatarLibrary: [],
+            expansionLayout: { order: [], hidden: [] },
+    homeFreeLayout: { enabled: false, pos: {} },
+    healthData: { periods: [], meds: [], logs: {} },
+    worldBookPresets: [],
+            fishAudioKey: '',
+            cotSettings: { enabled: false, activePresetId: 'default', prefillEnabled: true, callPrefillEnabled: true },
+            cotPresets: JSON.parse(JSON.stringify(DEFAULT_COT_PRESETS)),
+            hasSeenVideoCallDisclaimer: false,
+            hasSeenVideoCallAvatarHint: false,
+            workshopSettings: {
+                provider: '', apiType: 'official', apiUrl: '', apiKey: '', model: '',
+                width: 832, height: 1216, cfgScale: 5.0, rateLimit: 45,
+                positivePrompt: '', characterPrompt: '', negativePrompt: '', llmIndependentApi: false, llmApiPresetId: '', gptLlmIndependentApi: false, gptLlmApiPresetId: '', boundCharacters: []
+            },
+            workshopLlmPresets: [],
+            workshopPromptPresets: [],
+            homeLayoutOrder: ['widget-top', 'widget-ins', 'app-chat', 'app-api', 'app-wallpaper', 'app-worldbook', 'app-customize', 'app-tutorial', 'app-reader', 'widget-heart', 'app-placeholder'],
+            homeLayoutPages: null,
+            homeScreenPresets: [],
+            extrasLibrary: [],
+            backupReminderSettings: { enabled: true, interval: 3, lastReminderTime: 0 },
+            stUnlocked: false
+        };
+        db[key] = settings[key] !== undefined ? settings[key] : (defaultValue[key] !== undefined ? JSON.parse(JSON.stringify(defaultValue[key])) : undefined);
+    });
+
+    // Data integrity checks
+    db.characters.forEach(c => {
+        if (!c.peekData) c.peekData = {}; 
+        if (c.isPinned === undefined) c.isPinned = false;
+        if (c.status === undefined) c.status = '在线';
+        if (!c.worldBookIds) c.worldBookIds = [];
+        if (c.customBubbleCss === undefined) c.customBubbleCss = '';
+        if (c.useCustomBubbleCss === undefined) c.useCustomBubbleCss = false;
+        if (c.showTimestamp === undefined) c.showTimestamp = false;
+        if (c.timestampPosition === undefined) c.timestampPosition = 'below_avatar';
+        if (!c.statusPanel) {
+            c.statusPanel = {
+                enabled: false,
+                promptSuffix: '',
+                regexPattern: '',
+                replacePattern: '',
+                historyLimit: 3,
+                currentStatusRaw: '',
+                currentStatusHtml: '',
+                history: []
+            };
+        }
+        if (!c.autoReply) {
+            c.autoReply = {
+                enabled: false,
+                interval: 60,
+                lastTriggerTime: 0
+            };
+        }
+        if (!c.gallery) c.gallery = [];
+        if (c.useRealGallery === undefined) c.useRealGallery = false;
+        if (!c.callHistory) c.callHistory = [];
+    });
+    db.groups.forEach(g => {
+        if (g.isPinned === undefined) g.isPinned = false;
+        if (!g.worldBookIds) g.worldBookIds = [];
+        if (g.customBubbleCss === undefined) g.customBubbleCss = '';
+        if (g.useCustomBubbleCss === undefined) g.useCustomBubbleCss = false;
+        if (g.showTimestamp === undefined) g.showTimestamp = false;
+        if (g.timestampPosition === undefined) g.timestampPosition = 'below_avatar';
+        if (!g.callHistory) g.callHistory = [];
+    });
+    
+    // Handle old localStorage data if it exists
+    const oldLocalStorageData = localStorage.getItem('gemini-chat-app-db');
+    if(oldLocalStorageData) {
+        console.log("Found old localStorage data, migrating...");
+        const data = JSON.parse(oldLocalStorageData);
+        await dexieDB.transaction('rw', dexieDB.tables, async () => {
+            if (data.characters) await dexieDB.characters.bulkPut(data.characters);
+            if (data.groups) await dexieDB.groups.bulkPut(data.groups);
+        });
+        localStorage.removeItem('gemini-chat-app-db');
+        await loadData();
+    }
+};
+
+// 存储分析工具
+const dataStorage = {
+    getStorageInfo: async function() {
+        const stringify = (obj) => {
+            try {
+                return JSON.stringify(obj).length;
+            } catch (e) {
+                console.warn("Could not stringify object for size calculation:", obj, e);
+                return 0;
+            }
+        };
+
+        let categorizedSizes = {
+            messages: 0,
+            charactersAndGroups: 0,
+            worldAndForum: 0,
+            personalization: 0,
+            apiAndCore: 0,
+            other: 0
+        };
+
+        if (!db || !db.characters) {
+            await loadData();
+        }
+
+        // 1. Messages (History)
+        (db.characters || []).forEach(char => {
+            categorizedSizes.messages += stringify(char.history);
+        });
+        (db.groups || []).forEach(group => {
+            categorizedSizes.messages += stringify(group.history);
+        });
+
+        // 2. Characters and Groups (metadata)
+        (db.characters || []).forEach(char => {
+            const charWithoutHistory = { ...char, history: undefined };
+            categorizedSizes.charactersAndGroups += stringify(charWithoutHistory);
+        });
+        (db.groups || []).forEach(group => {
+            const groupWithoutHistory = { ...group, history: undefined };
+            categorizedSizes.charactersAndGroups += stringify(groupWithoutHistory);
+        });
+
+        // 3. World and Forum
+        categorizedSizes.worldAndForum += stringify(db.worldBooks);
+
+        // 4. Personalization
+        categorizedSizes.personalization += stringify(db.myStickers);
+        categorizedSizes.personalization += stringify(db.wallpaper);
+        categorizedSizes.personalization += stringify(db.homeScreenMode);
+        categorizedSizes.personalization += stringify(db.fontUrl);
+        categorizedSizes.personalization += stringify(db.customIcons);
+        categorizedSizes.personalization += stringify(db.bubbleCssPresets);
+        categorizedSizes.personalization += stringify(db.myPersonaPresets);
+        categorizedSizes.personalization += stringify(db.globalCss);
+        categorizedSizes.personalization += stringify(db.globalCssPresets);
+        categorizedSizes.personalization += stringify(db.homeSignature);
+        categorizedSizes.personalization += stringify(db.insWidgetSettings);
+        categorizedSizes.personalization += stringify(db.homeWidgetSettings);
+        categorizedSizes.personalization += stringify(db.moreProfileCardBg);
+        categorizedSizes.personalization += stringify(db.soundPresets);
+
+        // 5. API and Core
+        categorizedSizes.apiAndCore += stringify(db.apiSettings);
+        categorizedSizes.apiAndCore += stringify(db.apiPresets);
+        categorizedSizes.apiAndCore += stringify(db.extrasApi);
+        categorizedSizes.personalization += stringify(db.offlineTheaterCss);
+        categorizedSizes.personalization += stringify(db.offlineTheaterCssPresets);
+        categorizedSizes.apiAndCore += stringify(db.offlineTheaterPresets);
+        categorizedSizes.apiAndCore += stringify(db.cotSettings);
+        categorizedSizes.apiAndCore += stringify(db.cotPresets);
+        categorizedSizes.apiAndCore += stringify(db.workshopSettings);
+        categorizedSizes.apiAndCore += stringify(db.workshopLlmPresets);
+
+        // 6. Workshop Data (from Dexie directly as it might be large)
+        try {
+            const historyCount = await dexieDB.workshopHistory.count();
+            // Rough estimation: assume each history item is ~500KB (base64 image + metadata)
+            categorizedSizes.other += historyCount * 500 * 1024; 
+            
+            const vibeCount = await dexieDB.workshopVibeGroups.count();
+            // Rough estimation: assume each vibe group is ~200KB
+            categorizedSizes.other += vibeCount * 200 * 1024;
+        } catch (e) {
+            console.warn("Could not calculate workshop data size:", e);
+        }
+
+        const totalSize = Object.values(categorizedSizes).reduce((sum, size) => sum + size, 0);
+
+        return {
+            totalSize,
+            categorizedSizes
+        };
+    }
+};

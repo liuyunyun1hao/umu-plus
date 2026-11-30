@@ -1,0 +1,27 @@
+/* 天气与位置：聊天设置卡片 & 设置弹层 */
+.wx-ov{z-index:5200;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.wx-ov .wx-sheet{width:min(100%,430px);max-height:86dvh;overflow:auto;background:var(--bg-color,#f4f7f9);color:var(--text-color,#20303b);border-radius:22px;padding:20px 20px 24px;box-shadow:0 18px 50px rgba(20,40,55,.22)}
+.wx-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wx-head h3{margin:0;font-size:17px;font-weight:600}
+.wx-x{width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.06);color:inherit;font-size:14px;cursor:pointer}
+.wx-note{font-size:12px;line-height:1.8;color:var(--secondary-color,#6a767e);margin:6px 0 14px}
+.wx-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:14px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:var(--chat-bottom-bar-bg,#fff);font-size:14px}
+.wx-sw input{width:20px;height:20px;accent-color:#576b7a}
+.wx-field{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.wx-field label{font-size:12px;color:var(--secondary-color,#6a767e)}
+.wx-row{display:flex;gap:8px}
+.wx-row input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:var(--chat-bottom-bar-bg,#fff);color:inherit;font:inherit;font-size:14px}
+.wx-btn{padding:10px 13px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:var(--chat-bottom-bar-bg,#fff);color:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.wx-btn:active{transform:scale(.97)}
+.wx-btn.ghost{color:var(--secondary-color,#6a767e)}
+.wx-hint{font-size:12px;color:var(--secondary-color,#6a767e);min-height:16px;line-height:1.6}
+.wx-pick{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.wx-pick-item{text-align:left;padding:10px 12px;border-radius:12px;border:1px dashed rgba(0,0,0,.14);background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.wx-card{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:14px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));margin-top:8px}
+.wx-card-line{font-size:14px;line-height:1.7}
+.wx-muted{font-size:12px;color:var(--secondary-color,#6a767e);margin-top:4px}
+.wx-actions{display:flex;gap:8px;margin-top:12px}
+html[data-ui="dark"] .wx-ov .wx-sheet{background:#22262c;color:#e6eaee}
+html[data-ui="dark"] .wx-sw,html[data-ui="dark"] .wx-card{background:#2a2f36;border-color:rgba(255,255,255,.1)}
+html[data-ui="dark"] .wx-row input,html[data-ui="dark"] .wx-btn{background:#2a2f36;border-color:rgba(255,255,255,.16);color:#e6eaee}
+html[data-ui="dark"] .wx-x{background:rgba(255,255,255,.1)}
