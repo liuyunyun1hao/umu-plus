@@ -262,6 +262,7 @@
                       '<option value=\"eleven_flash_v2_5\">Flash v2.5（速度快、便宜）</option>' +
                       '<option value=\"eleven_turbo_v2_5\">Turbo v2.5</option>' +
                       '<option value=\"eleven_v3\">v3（最有表现力）</option>' +
+                      '<option value=\"eleven_v4\">v4（最新模型）</option>' +
                     '</select>' +
                   '</div>' +
                 '</div>' +
@@ -824,7 +825,7 @@
     async function synthEleven(text, model, voiceId, speed, signal, chat) {
         const body = { text: text, model_id: model };
         // v3 不支持 speed；其余模型只有不是 1.0 时才带上
-        if (model !== 'eleven_v3' && speed && speed !== 1) body.voice_settings = { speed: speed };
+        if (model !== 'eleven_v3' && model !== 'eleven_v4' && speed && speed !== 1) body.voice_settings = { speed: speed };
         const url = EL_BASE + '/v1/text-to-speech/' + encodeURIComponent(voiceId) + '?output_format=mp3_44100_128';
         const res = await fetch(url, {
             method: 'POST',
