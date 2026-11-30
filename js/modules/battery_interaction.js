@@ -172,7 +172,7 @@ ${recentHistory}
                 const data = await response.json();
                 responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
             } else {
-                const endpoint = `${url}/v1/chat/completions`;
+                const endpoint = resolveChatCompletionsUrl(url);
                 const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: {
