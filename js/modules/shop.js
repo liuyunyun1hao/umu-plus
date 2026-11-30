@@ -624,7 +624,7 @@ async function callShopAI(prompt) {
             generationConfig: { temperature: 0.85 }
         };
     } else {
-        endpoint = `${url}/v1/chat/completions`;
+        endpoint = resolveChatCompletionsUrl(url);
         headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` };
         requestBody = {
             model: model,
