@@ -758,6 +758,15 @@ function buildChatApiRequest(apiConfig, messages, options = {}) {
     };
 }
 
+// 拼 OpenAI 兼容的 chat completions 地址：允许用户填 ".../v1"、".../v1/chat/completions"
+// 或纯 base，都不会重复或缺少 /v1（本地 zen / 自建 relay 常见填法）。
+function resolveChatCompletionsUrl(rawUrl) {
+    const base = String(rawUrl || '').trim().replace(/\/+$/, '');
+    if (/\/chat\/completions$/i.test(base)) return base;
+    if (/\/v1$/i.test(base)) return `${base}/chat/completions`;
+    return `${base}/v1/chat/completions`;
+}
+
 // 通用 AI 响应获取函数 (支持流式和非流式自动切换)
 async function fetchAiResponse(settings, requestBody, headers, endpoint, forceStream = false, signal = undefined) {
     const { provider } = settings;
