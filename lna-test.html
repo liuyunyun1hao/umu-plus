@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LNA test</title>
+<style>body{font:16px/1.6 -apple-system,sans-serif;padding:16px}#log{white-space:pre-wrap;word-break:break-all}</style>
+<h3>Local network test</h3><div id="log">running…</div>
+<script>
+const log = s => document.getElementById('log').textContent += '\n' + s;
+log('UA: ' + navigator.userAgent.slice(0,120));
+async function probe(label, url){
+  try{
+    const t0=Date.now();
+    const r = await fetch(url, {headers:{'Authorization':'Bearer test'}});
+    log(label+': HTTP '+r.status+' ('+(Date.now()-t0)+'ms) '+ (await r.text()).slice(0,60));
+  }catch(e){ log(label+': FAIL '+e.name+' / '+e.message); }
+}
+(async()=>{
+  await probe('9357 models','http://127.0.0.1:9357/zen/go/v1/models');
+  await probe('9355 models','http://127.0.0.1:9355/zen/go/v1/models');
+  log('done');
+})();
+</script>
